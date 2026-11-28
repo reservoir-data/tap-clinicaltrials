@@ -25,7 +25,7 @@ class Studies(RESTStream[str]):
     next_page_token_jsonpath = "$.nextPageToken"  # noqa: S105
     records_jsonpath = "$.studies[*]"
 
-    primary_keys: t.ClassVar[list[str]] = ["nctId"]
+    primary_keys = ("nctId",)
     replication_key = "lastUpdateSubmitDate"
     is_sorted = True
 
