@@ -5,26 +5,28 @@ from __future__ import annotations
 import typing as t
 
 
-def _metadata_type_to_json_schema_type(metadata_type: str) -> dict[str, t.Any]:  # noqa: PLR0911
+def _metadata_type_to_json_schema_type(metadata_type: str) -> dict[str, t.Any]:
     """Convert a metadata type to a json schema type."""
-    if metadata_type == "text":
-        return {"type": "string"}
-    if metadata_type == "integer":
-        return {"type": "integer"}
-    if metadata_type in "number":
-        return {"type": "number"}
-    if metadata_type == "long":
-        return {"type": "integer"}
-    if metadata_type == "boolean":
-        return {"type": "boolean"}
-    if metadata_type == "NormalizedDate":
-        return {"type": "string", "format": "date"}
-    if metadata_type == "DateTimeMinutes":
-        return {"type": "string", "format": "date-time"}
-    if metadata_type == "GeoPoint":
-        return {"type": "object", "properties": {"lat": {"type": "number"}, "lon": {"type": "number"}}}
+    schema: dict[str, t.Any]
+    match metadata_type:
+        case "text":
+            schema = {"type": "string"}
+        case "integer" | "long":
+            schema = {"type": "integer"}
+        case "number":
+            schema = {"type": "number"}
+        case "boolean":
+            schema = {"type": "boolean"}
+        case "NormalizedDate":
+            schema = {"type": "string", "format": "date"}
+        case "DateTimeMinutes":
+            schema = {"type": "string", "format": "date-time"}
+        case "GeoPoint":
+            schema = {"type": "object", "properties": {"lat": {"type": "number"}, "lon": {"type": "number"}}}
+        case _:
+            schema = {"type": "string"}
 
-    return {"type": "string"}
+    return schema
 
 
 def _metadata_item_to_json_schema(item: dict[str, t.Any]) -> dict[str, t.Any]:
