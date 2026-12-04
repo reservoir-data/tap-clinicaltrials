@@ -136,7 +136,7 @@ env_list = [
 [tool.tox.env.dependencies]
 description = "check for unused, missing and transitive dependencies"
 dependency_groups = [ "dev" ]
-commands = [ [ "deptry", "." ] ]
+commands = [ [ "deptry", "src" ] ]
 [tool.tox.env.typing]
 description = "type checks"
 dependency_groups = [ "testing", "typing" ]
@@ -144,7 +144,7 @@ commands = [
   [
     "mypy",
     { replace = "posargs", default = [
-      "tap_clinicaltrials",
+      "src",
       "tests",
     ], extend = true },
   ],
@@ -152,7 +152,7 @@ commands = [
     "ty",
     "check",
     { replace = "posargs", default = [
-      "tap_clinicaltrials",
+      "src",
       "tests",
     ], extend = true },
   ],

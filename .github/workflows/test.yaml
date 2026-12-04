@@ -21,13 +21,6 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    with:
-      runtime-paths: |
-        tap_clinicaltrials/**
-        tests/**
-        pyproject.toml
-        uv.lock
-        .github/workflows/**
     secrets:
       test-env: |
         TAP_CLINICALTRIALS_START_DATE=${{ secrets.TAP_CLINICALTRIALS_START_DATE }}
