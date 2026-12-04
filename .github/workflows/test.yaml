@@ -1,107 +1,33 @@
 name: Test tap-clinicaltrials
 
-permissions:
-  contents: read
-
 on:
   push:
     branches: [main]
-    paths:
-      - tap_clinicaltrials/**
-      - tests/**
-      - pyproject.toml
-      - tox.ini
-      - uv.lock
-      - .github/workflows/test.yaml
   pull_request:
-    paths:
-      - tap_clinicaltrials/**
-      - tests/**
-      - pyproject.toml
-      - tox.ini
-      - uv.lock
-      - .github/workflows/test.yaml
-  workflow_dispatch:
+  merge_group:
   schedule:
-  # Run weekly on Monday at 12:00 PM UTC
   - cron: "0 12 * * 1"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  FORCE_COLOR: "1"
-  # renovate: datasource=pypi depName=tox
-  TOX_VERSION: ~=4.58.0
-  # renovate: datasource=pypi depName=tox-uv
-  TOX_UV_VERSION: ~=1.36.0
-  # renovate: datasource=pypi depName=uv
-  UV_VERSION: ~=0.13.10
+permissions: {}
 
 jobs:
-  build-package:
-    name: Build & verify package
-    runs-on: ubuntu-26.04
-    outputs:
-      supported-python-versions: ${{ steps.baipp.outputs.supported_python_classifiers_json_array }}
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: hynek/build-and-inspect-python-package@v3.0.2
-        id: baipp
-
-  test:
-    name: Tests
-    runs-on: ubuntu-26.04
-    needs: build-package
-    strategy:
-      max-parallel: 1
-      matrix:
-        python-version: ${{ fromJson(needs.build-package.outputs.supported-python-versions) }}
-
-    steps:
-    - uses: actions/checkout@v7.0.1
-      with:
-        persist-credentials: false
-    - uses: astral-sh/setup-uv@v10.4.0
-      with:
-        python-version: ${{ matrix.python-version }}
-        version: ${{ env.UV_VERSION }}
-    - name: Run
-      env:
-        TAP_CLINICALTRIALS_START_DATE: ${{ secrets.TAP_CLINICALTRIALS_START_DATE }}
-        MATRIX_PYTHON_VERSION: ${{ matrix.python-version }}
-      run: >
-        uvx
-        --with "tox-uv${TOX_UV_VERSION}"
-        --with "tox${TOX_VERSION}"
-        tox -e "${MATRIX_PYTHON_VERSION}"
-
-  lint:
-    name: Lint
-    runs-on: ubuntu-26.04
-    steps:
-    - uses: actions/checkout@v7.0.1
-      with:
-        persist-credentials: false
-    - uses: astral-sh/setup-uv@v10.4.0
-      with:
-        version: ${{ env.UV_VERSION }}
-    - run: uv tool install --with "tox-uv${TOX_UV_VERSION}" --from "tox${TOX_VERSION}" tox
-    - name: Static type checking
-      run: tox -e typing
-    - name: Unused, missing and transitive dependencies
-      run: tox -e dependencies
-
-  pre-commit:
-    name: pre-commit
-    runs-on: ubuntu-26.04
-    steps:
-    - uses: actions/checkout@v7.0.1
-      with:
-        persist-credentials: false
-    - uses: j178/prek-action@v3.1.1
-      if: always()
+  ci:
+    uses: reservoir-data/actions/.github/workflows/test-python.yml@v0.0.1a1
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      runtime-paths: |
+        tap_clinicaltrials/**
+        tests/**
+        pyproject.toml
+        uv.lock
+        .github/workflows/**
+    secrets:
+      test-env: |
+        TAP_CLINICALTRIALS_START_DATE=${{ secrets.TAP_CLINICALTRIALS_START_DATE }}
